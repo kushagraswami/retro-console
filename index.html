@@ -1062,9 +1062,8 @@ const toXY = v => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - 
   btn.addEventListener('click', () => { if (skipToggle) { skipToggle = false; SFX.play('boot'); return; } const v = SFX.set(!SFX.on); show(v); if (v) SFX.play('boot'); });
   ['wheel', 'pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
   // a saved "on" can only start after the visitor's first tap or click (browser rule)
-  let saved = true; try { saved = localStorage.getItem('snesSound2') !== '0'; } catch (e) {}
-  if (!saved) show(false);
-  if (saved) { show(true); const arm = (e) => { if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) skipToggle = true; show(SFX.set(true)); ARM_EVENTS.forEach(t => removeEventListener(t, arm, true)); }; ARM_EVENTS.forEach(t => addEventListener(t, arm, true)); }
+  // Kushagra 13 Dec: sound is ON at the start of every visit, whatever was chosen before. Off lasts only for that visit.
+  { show(true); const arm = (e) => { if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) skipToggle = true; show(SFX.set(true)); ARM_EVENTS.forEach(t => removeEventListener(t, arm, true)); }; ARM_EVENTS.forEach(t => addEventListener(t, arm, true)); }
 }
 window.__viewer = {
   insert: i => insert(carts[i]), eject: () => eject(), status: () => statusEl.textContent,
