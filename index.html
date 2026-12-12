@@ -571,12 +571,15 @@ const SFX = (() => {
       iosSwitch.click();
     } catch (e) {}
   }
+  // Phones and Safari only let audio start on a finished tap (touchend / click / key), not on pointerdown.
+  ['touchend', 'click', 'keydown'].forEach(t => addEventListener(t, () => { if (ctx && ctx.state !== 'running') ctx.resume(); }, true));
   function save() { try { localStorage.setItem('snesSfx', JSON.stringify(MAP)); } catch (e) {} }
   return {
     get on() { return on; },
     set(v) { on = !!v && ensure(); try { localStorage.setItem('snesSound2', on ? '1' : '0'); } catch (e) {} return on; },
     play(name) {
       if (!on || !ctx) return;
+      if (ctx.state !== 'running') ctx.resume();   // phones keep audio asleep until a real tap; wake it on every play
       if (name === 'hover') { const n = performance.now(); if (n - lastHover < 120) return; lastHover = n; }
       const m = MAP[name]; if (m) playFile(m.file, m.vol);
       if (name === 'clack') { const m2 = MAP.clack2; if (m2) playFile(m2.file, m2.vol); }
@@ -1054,13 +1057,14 @@ const toXY = v => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - 
 {
   const btn = document.getElementById('soundBtn');
   const show = v => { btn.textContent = v ? '♪ SOUND ON' : '♪ SOUND OFF'; btn.setAttribute('aria-pressed', v ? 'true' : 'false'); };
+  const ARM_EVENTS = ['touchend', 'click', 'keydown'];   // finished taps only: these are the gestures that may start audio
   let skipToggle = false; // the click that first wakes sound up must not also switch it off
   btn.addEventListener('click', () => { if (skipToggle) { skipToggle = false; SFX.play('boot'); return; } const v = SFX.set(!SFX.on); show(v); if (v) SFX.play('boot'); });
   ['wheel', 'pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
   // a saved "on" can only start after the visitor's first tap or click (browser rule)
   let saved = true; try { saved = localStorage.getItem('snesSound2') !== '0'; } catch (e) {}
   if (!saved) show(false);
-  if (saved) { show(true); const arm = (e) => { if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) skipToggle = true; show(SFX.set(true)); removeEventListener('pointerdown', arm, true); removeEventListener('keydown', arm, true); }; addEventListener('pointerdown', arm, true); addEventListener('keydown', arm, true); }
+  if (saved) { show(true); const arm = (e) => { if (e && e.target && e.target.closest && e.target.closest('#soundBtn')) skipToggle = true; show(SFX.set(true)); ARM_EVENTS.forEach(t => removeEventListener(t, arm, true)); }; ARM_EVENTS.forEach(t => addEventListener(t, arm, true)); }
 }
 window.__viewer = {
   insert: i => insert(carts[i]), eject: () => eject(), status: () => statusEl.textContent,
