@@ -198,7 +198,7 @@
 <button type="button" class="tuneOpen" id="tuneOpen" title="Show tuning panel (T)">TUNE</button>
 <div class="chip">
   <span id="status">loading</span>
-  <button type="button" id="soundBtn" class="sound" aria-pressed="false">♪ SOUND OFF</button>
+  <button type="button" id="soundBtn" class="sound" aria-pressed="true">♪ SOUND ON</button>
   <label><input type="checkbox" id="noDecals">Hide Nintendo marks</label>
 </div>
 
@@ -1050,15 +1050,16 @@ const toXY = v => { v.project(camera); return [(v.x + 1) / 2 * innerWidth, (1 - 
 })();
 
 
-// sound toggle (off by default)
+// sound toggle (on by default, Kushagra 13 Dec; a visitor's own "off" is remembered)
 {
   const btn = document.getElementById('soundBtn');
   const show = v => { btn.textContent = v ? '♪ SOUND ON' : '♪ SOUND OFF'; btn.setAttribute('aria-pressed', v ? 'true' : 'false'); };
   btn.addEventListener('click', () => { const v = SFX.set(!SFX.on); show(v); if (v) SFX.play('boot'); });
   ['wheel', 'pointerdown', 'touchstart'].forEach(ev => btn.addEventListener(ev, e => e.stopPropagation(), { passive: true }));
   // a saved "on" can only start after the visitor's first tap or click (browser rule)
-  let saved = false; try { saved = localStorage.getItem('snesSound') === '1'; } catch (e) {}
-  if (saved) { show(false); const arm = () => { show(SFX.set(true)); removeEventListener('pointerdown', arm, true); removeEventListener('keydown', arm, true); }; addEventListener('pointerdown', arm, true); addEventListener('keydown', arm, true); }
+  let saved = true; try { saved = localStorage.getItem('snesSound') !== '0'; } catch (e) {}
+  if (!saved) show(false);
+  if (saved) { show(true); const arm = () => { show(SFX.set(true)); removeEventListener('pointerdown', arm, true); removeEventListener('keydown', arm, true); }; addEventListener('pointerdown', arm, true); addEventListener('keydown', arm, true); }
 }
 window.__viewer = {
   insert: i => insert(carts[i]), eject: () => eject(), status: () => statusEl.textContent,
