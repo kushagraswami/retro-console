@@ -446,8 +446,9 @@ async function boot(startIndex = 0) {
   }
   applyDecals();
   statusEl.innerHTML = `<b>${result.file.name}</b> · ${result.file.mb} MB · ${result.ms} ms`;
-  const fromHash = PROJECTS.findIndex(p => '#' + p.slug === location.hash);
-  if (fromHash >= 0) { scroll.pos = scroll.target = fromHash; }
+  // Kushagra 13 Dec: every load and reload starts on the shelf at the clean address, never mid-cartridge.
+  const fromHash = -1;
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
   mode = 'shelf'; setCam(shelfCam()); setActive(Math.round(scroll.pos), true); layoutUI();
   document.getElementById('loader').classList.add('done');
   if (fromHash >= 0) setTimeout(() => insert(carts[fromHash]), 400);
